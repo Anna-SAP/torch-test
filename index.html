@@ -40,6 +40,7 @@
     <button data-tab="spot" class="active">追光斑</button>
     <button data-tab="screen">屏幕小动物</button>
     <button data-tab="shadow">影子投影</button>
+    <button data-tab="project">投影模式</button>
   </div>
 
   <section id="panel-spot" class="panel active">
@@ -84,6 +85,25 @@
       <li>先在「追光斑」页打开照明灯，再切回来也没关系，灯保持亮着；对着墙面或地板移动手机。</li>
       <li>房间越暗、墙面越平，光影越清楚。</li>
     </ol>
+  </section>
+  <section id="panel-project" class="panel">
+    <p><b>真投影需要镜头。</b>手机照明灯和屏幕在正反两面，软件没法把屏幕画面从照明灯里投出去。这一页是给两种真投影准备的画面：</p>
+    <ol>
+      <li><b>有投影仪或电视：</b>把手机画面投屏过去，投影仪朝地板、天花板或墙面，点全屏播放。</li>
+      <li><b>DIY 镜头投影：</b>放大镜或菲涅尔透镜放在手机屏幕前方，关灯，调整距离对焦，画面会投到墙上。打开下面的「镜像翻转」，因为镜头会把画面翻转。亮度有限，房间越暗越清楚。</li>
+    </ol>
+    <div class="row" id="proj-animals">
+      <button data-panimal="fish" class="active">小鱼</button>
+      <button data-panimal="mouse">老鼠</button>
+      <button data-panimal="rabbit">兔子</button>
+    </div>
+    <div class="row">
+      <button id="flipx">镜像翻转：关</button>
+      <button id="flipy">上下翻转：关</button>
+      <button id="proj-fs">全屏投影</button>
+    </div>
+    <canvas id="proj-stage" style="background:#000"></canvas>
+    <p class="note">投影到天花板时手机屏幕朝上、镜头在上方；投影到地板时把投影仪或镜头朝下。先在墙上对焦成功，再换方向。</p>
   </section>
 </main>
 <script>
@@ -255,6 +275,55 @@ $('download').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([maskSVG()],{type:'image/svg+xml'}));
   a.download=`shadow-mask-${mask}.svg`;a.click();URL.revokeObjectURL(a.href);
 };
+
+/* ---------- 投影模式 ---------- */
+const pc=$('proj-stage'),pctx=pc.getContext('2d');
+let panimal='fish',flipX=false,flipY=false;
+let pcritters=Array.from({length:3},(_,i)=>({x:.2+i*.3,y:.35+i*.15,vx:(i%2? -1:1)*.0016,vy:.0005,s:1.9,hue:[200,265,190][i],phase:i*2}));
+function presize(){pc.width=pc.clientWidth*devicePixelRatio;pc.height=pc.clientHeight*devicePixelRatio;}
+addEventListener('resize',presize);presize();
+document.querySelectorAll('#proj-animals button').forEach(b=>b.onclick=()=>{
+  panimal=b.dataset.panimal;
+  document.querySelectorAll('#proj-animals button').forEach(x=>x.classList.toggle('active',x===b));
+});
+$('flipx').onclick=e=>{flipX=!flipX;e.target.textContent='镜像翻转：'+(flipX?'开':'关');e.target.classList.toggle('active',flipX);};
+$('flipy').onclick=e=>{flipY=!flipY;e.target.textContent='上下翻转：'+(flipY?'开':'关');e.target.classList.toggle('active',flipY);};
+$('proj-fs').onclick=()=>{pc.requestFullscreen?.().then(presize).catch(()=>{});};
+function pframe(t){
+  const W=pc.width,H=pc.height;
+  pctx.save();pctx.clearRect(0,0,W,H);
+  pctx.translate(flipX?W:0,flipY?H:0);pctx.scale(flipX?-1:1,flipY?-1:1);
+  for(const c of pcritters){
+    c.x+=c.vx;c.y+=c.vy;
+    if(c.x<.08||c.x>.92)c.vx*=-1;
+    if(c.y<.15||c.y>.85)c.vy*=-1;
+    const x=c.x*W,y=c.y*H,s=54*c.s*devicePixelRatio/2,dir=c.vx>=0?1:-1;
+    pctx.save();pctx.translate(x,y);pctx.scale(dir,1);
+    pctx.fillStyle=panimal==='rabbit'?'#ffffff':`hsl(${c.hue} 90% 68%)`;
+    if(panimal==='fish'){
+      pctx.beginPath();pctx.ellipse(0,0,s,s*.48,0,0,6.29);pctx.fill();
+      pctx.beginPath();pctx.moveTo(-s*.9,0);pctx.lineTo(-s*1.55,-s*.55);pctx.lineTo(-s*1.55,s*.55);pctx.closePath();pctx.fill();
+      pctx.fillStyle='#000';pctx.beginPath();pctx.arc(s*.55,-s*.12,s*.1,0,6.29);pctx.fill();
+    }else if(panimal==='mouse'){
+      pctx.strokeStyle='#e8b7c2';pctx.lineWidth=5*devicePixelRatio;
+      pctx.beginPath();pctx.moveTo(-s,0);pctx.quadraticCurveTo(-s*1.9,-s*.5,-s*2.2,s*.2);pctx.stroke();
+      pctx.fillStyle='#c7cedb';pctx.beginPath();pctx.ellipse(0,0,s,s*.62,0,0,6.29);pctx.fill();
+      pctx.beginPath();pctx.arc(s*.75,-s*.35,s*.42,0,6.29);pctx.fill();
+      pctx.fillStyle='#e8b7c2';pctx.beginPath();pctx.arc(s*.55,-s*.78,s*.3,0,6.29);pctx.fill();
+    }else{
+      const hop=Math.abs(Math.sin(t/260+c.phase))*30*devicePixelRatio;
+      pctx.translate(0,-hop);
+      pctx.beginPath();pctx.ellipse(0,0,s,s*.72,0,0,6.29);pctx.fill();
+      pctx.beginPath();pctx.arc(s*.8,-s*.55,s*.5,0,6.29);pctx.fill();
+      pctx.beginPath();pctx.ellipse(s*.65,-s*1.55,s*.18,s*.62,-.25,0,6.29);pctx.fill();
+      pctx.beginPath();pctx.ellipse(s*1.0,-s*1.5,s*.18,s*.62,.2,0,6.29);pctx.fill();
+    }
+    pctx.restore();
+  }
+  pctx.restore();
+  requestAnimationFrame(pframe);
+}
+requestAnimationFrame(pframe);
 </script>
 </body>
 </html>
