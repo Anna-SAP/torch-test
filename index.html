@@ -3,42 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>照明灯开关测试</title>
+<title>照明灯开关测试 · 宠物光影</title>
 <style>
+  *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#10131a;color:#f2f4f8}
-  main{max-width:560px;margin:0 auto;padding:24px 18px 40px}
-  h1{font-size:26px;margin:8px 0 12px}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 44px}
+  h1{font-size:25px;margin:6px 0 10px}
+  h2{font-size:19px;margin:22px 0 8px}
   p{line-height:1.65;color:#c9d1e0}
-  #btn{display:block;width:220px;height:220px;margin:26px auto;border:0;border-radius:50%;background:#232a38;color:#fff;font-size:22px;cursor:pointer}
+  .tabs{display:flex;gap:8px;margin:16px 0}
+  .tabs button{flex:1;padding:13px 4px;border:0;border-radius:14px;background:#232a38;color:#dbe4f5;font-size:16px;cursor:pointer}
+  .tabs button.active{background:#ffd75e;color:#222;font-weight:700}
+  .panel{display:none}.panel.active{display:block}
+  #btn{display:block;width:210px;height:210px;margin:22px auto;border:0;border-radius:50%;background:#232a38;color:#fff;font-size:22px;cursor:pointer}
   #btn.on{background:#ffd75e;color:#222}
-  #status{font-size:17px;line-height:1.6;min-height:54px;text-align:center}
+  #status{font-size:16px;line-height:1.6;min-height:50px;text-align:center}
   .ok{color:#7ee2a0}.err{color:#ff9a9a}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+  .row button{padding:11px 16px;border:0;border-radius:999px;background:#2a3347;color:#e6ecf8;font-size:15px;cursor:pointer}
+  .row button.active{background:#2b6cb0;color:#fff;font-weight:700}
+  canvas{width:100%;height:62vh;display:block;border-radius:16px;background:#0b2239;touch-action:manipulation}
   pre{background:#171c26;border:1px solid #2a3347;border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.55;color:#c9d1e0}
-  #copy{display:block;margin:14px auto;padding:12px 22px;border:0;border-radius:999px;background:#2b6cb0;color:#fff;font-size:16px;cursor:pointer}
   video{width:100%;border-radius:12px;display:none;background:#000}
+  .maskbox{background:#fff;border-radius:16px;padding:12px;text-align:center}
+  .maskbox svg{max-width:100%;height:auto}
+  ol{line-height:1.75;color:#c9d1e0;padding-left:22px}
+  .note{font-size:14px;color:#93a3bd}
 </style>
 </head>
 <body>
 <main>
-  <h1>照明灯开关测试</h1>
-  <p>网页开手机照明灯的路线：先拿到后置摄像头权限，再通过摄像头轨道打开补光灯。点下面按钮时浏览器弹摄像头权限是正常的，画面只在本机预览，不录制、不上传。</p>
-  <button id="btn">打开照明灯</button>
-  <div id="status">还没测。灯朝墙面或地面，别直射眼睛。</div>
-  <video id="preview" autoplay playsinline muted></video>
-  <h2>诊断日志</h2>
-  <pre id="log"></pre>
-  <button id="copy">复制诊断结果</button>
+  <h1>宠物光影 · 照明灯测试</h1>
+  <p>先说清物理边界：照明灯只有一颗白光 LED，软件只能控制亮灭，<b>不能把光变成小动物的图案</b>。所以这里是三条真实路线：拿光斑逗宠物、屏幕上跑小动物、用遮光卡把影子投到墙上。</p>
+
+  <div class="tabs">
+    <button data-tab="spot" class="active">追光斑</button>
+    <button data-tab="screen">屏幕小动物</button>
+    <button data-tab="shadow">影子投影</button>
+  </div>
+
+  <section id="panel-spot" class="panel active">
+    <p>像拿手电筒一样握着手机，灯朝地板或墙面，慢慢移动光斑让宠物追。别直射眼睛，也别晃太快；结束时给它一个能真正抓到的玩具或零食，免得它抓不到而焦躁。</p>
+    <button id="btn">打开照明灯</button>
+    <div id="status">还没开。灯朝墙面或地面，别直射眼睛。</div>
+    <div class="row" id="patterns">
+      <button data-pattern="steady" class="active">常亮</button>
+      <button data-pattern="pulse">慢呼吸</button>
+      <button data-pattern="random">随机明暗</button>
+    </div>
+    <p class="note">慢呼吸和随机明暗都是低频节奏，不是频闪。开灯后切换模式即可。</p>
+    <video id="preview" autoplay playsinline muted></video>
+    <h2>诊断日志</h2>
+    <pre id="log"></pre>
+    <div class="row"><button id="copy">复制诊断结果</button></div>
+  </section>
+
+  <section id="panel-screen" class="panel">
+    <p>手机立在支架上或平放，宠物直接看屏幕扑。点画面任意处，小家伙会朝那里跑。也可以把这一页投屏到电视上，画面更大。</p>
+    <div class="row" id="animals">
+      <button data-animal="fish" class="active">小鱼群</button>
+      <button data-animal="mouse">老鼠洞</button>
+      <button data-animal="rabbit">小兔子</button>
+      <button id="fs">全屏</button>
+    </div>
+    <canvas id="stage"></canvas>
+  </section>
+
+  <section id="panel-shadow" class="panel">
+    <p>这是最接近「投影小动物」的办法：做一张遮光卡，中间镂空小动物形状，放在照明灯前方，光穿过镂空处，墙上就有放大的动物光影。移动手机，光影就动。</p>
+    <div class="row" id="masks">
+      <button data-mask="fish" class="active">小鱼</button>
+      <button data-mask="mouse">老鼠</button>
+      <button data-mask="rabbit">兔子</button>
+    </div>
+    <div class="maskbox" id="maskbox"></div>
+    <div class="row"><button id="download">下载遮光卡 SVG</button></div>
+    <ol>
+      <li>把 SVG 打印到透明胶片上，或照着形状在黑卡纸上剪出镂空。</li>
+      <li>遮光卡不要贴死在灯上，离灯约 5–10 厘米举着，光影更清晰；贴太近会放大到糊成一团。</li>
+      <li>先在「追光斑」页打开照明灯，再切回来也没关系，灯保持亮着；对着墙面或地板移动手机。</li>
+      <li>房间越暗、墙面越平，光影越清楚。</li>
+    </ol>
+  </section>
 </main>
 <script>
-const btn=document.getElementById('btn'),statusEl=document.getElementById('status'),logEl=document.getElementById('log'),preview=document.getElementById('preview');
-let stream=null,track=null,on=false;
-function log(s){const t=new Date().toTimeString().slice(0,8);logEl.textContent+=`[${t}] ${s}\n`;}
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+b.dataset.tab));
+});
+
+/* ---------- 照明灯 ---------- */
+const btn=$('btn'),statusEl=$('status'),logEl=$('log'),preview=$('preview');
+let stream=null,track=null,on=false,pattern='steady',timer=null,busy=false;
+function log(s){logEl.textContent+=`[${new Date().toTimeString().slice(0,8)}] ${s}\n`;}
 function setStatus(s,cls){statusEl.textContent=s;statusEl.className=cls||'';}
 log(`环境: 协议=${location.protocol} 安全上下文=${window.isSecureContext} iframe=${window.self!==window.top} getUserMedia=${!!navigator.mediaDevices?.getUserMedia}`);
-log(`UA: ${navigator.userAgent}`);
-if(navigator.permissions?.query){navigator.permissions.query({name:'camera'}).then(p=>log(`摄像头权限状态: ${p.state}`)).catch(e=>log(`摄像头权限状态查询失败: ${e.name}`));}
+async function setTorch(v){
+  if(!track||busy)return;busy=true;
+  try{await track.applyConstraints({advanced:[{torch:v}]});}catch(e){log(`切换照明灯失败: ${e.name}`);}
+  busy=false;
+}
+function runPattern(){
+  clearInterval(timer);timer=null;
+  if(!on)return;
+  if(pattern==='steady'){setTorch(true);return;}
+  let state=true;
+  const tick=async()=>{
+    state=!state;await setTorch(state);
+    if(pattern==='random'){clearInterval(timer);timer=setInterval(tick,500+Math.random()*900);}
+  };
+  timer=setInterval(tick,pattern==='pulse'?900:700);
+}
+document.querySelectorAll('#patterns button').forEach(b=>b.onclick=()=>{
+  pattern=b.dataset.pattern;
+  document.querySelectorAll('#patterns button').forEach(x=>x.classList.toggle('active',x===b));
+  runPattern();log(`光斑模式: ${b.textContent}`);
+});
 async function stop(msg){
-  try{if(track&&on)await track.applyConstraints({advanced:[{torch:false}]});}catch(e){}
+  clearInterval(timer);timer=null;
+  try{if(track)await track.applyConstraints({advanced:[{torch:false}]});}catch(e){}
   stream?.getTracks().forEach(t=>t.stop());
   stream=null;track=null;on=false;preview.style.display='none';preview.srcObject=null;
   btn.textContent='打开照明灯';btn.classList.remove('on');
@@ -54,37 +138,123 @@ async function tryStream(constraints,label){
 }
 btn.onclick=async()=>{
   if(on)return stop('照明灯已关，摄像头已释放。');
-  if(!navigator.mediaDevices?.getUserMedia){setStatus('这个浏览器没有摄像头接口，测不了。','err');log('失败: getUserMedia 不可用');return;}
-  setStatus('请求后置摄像头权限…弹框时选「允许」');
-  log('请求后置摄像头权限…');
+  if(!navigator.mediaDevices?.getUserMedia){setStatus('这个浏览器没有摄像头接口，测不了。','err');return;}
+  setStatus('请求后置摄像头权限…弹框时选「允许」');log('请求后置摄像头权限…');
   try{
     let got=await tryStream({video:{facingMode:{ideal:'environment'}},audio:false},'后置摄像头');
     if(!got){
-      const devices=await navigator.mediaDevices.enumerateDevices();
-      const cams=devices.filter(d=>d.kind==='videoinput');
-      log(`逐个试摄像头，共 ${cams.length} 个`);
-      for(const cam of cams){
-        got=await tryStream({video:{deviceId:{exact:cam.deviceId}},audio:false},cam.label||'摄像头');
-        if(got)break;
-      }
+      const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+      for(const cam of cams){got=await tryStream({video:{deviceId:{exact:cam.deviceId}},audio:false},cam.label||'摄像头');if(got)break;}
     }
-    if(!got){setStatus('权限拿到了，但这个浏览器没暴露照明灯控制（torch 为否）。这台手机上网页开灯走不通。','err');log('结果: torch 不可用');return;}
+    if(!got){setStatus('权限拿到了，但这个浏览器没暴露照明灯控制（torch 为否）。','err');log('结果: torch 不可用');return;}
     stream=got.s;track=got.t;
     preview.srcObject=stream;preview.style.display='block';
-    await track.applyConstraints({advanced:[{torch:true}]});
     on=true;btn.textContent='关闭照明灯';btn.classList.add('on');
-    setStatus('灯亮了！这台手机支持网页控灯。再点一次关闭。','ok');
+    runPattern();
+    setStatus('灯亮了！这台手机支持网页控灯。移动手机让宠物追光斑，再点一次关闭。','ok');
     log('结果: 照明灯已打开');
-  }catch(e){
-    setStatus(`没打开：${e.name} — ${e.message}`,'err');
-    log(`失败: ${e.name} — ${e.message}`);
-  }
+  }catch(e){setStatus(`没打开：${e.name} — ${e.message}`,'err');log(`失败: ${e.name} — ${e.message}`);}
 };
-document.getElementById('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText('照明灯测试诊断\n'+logEl.textContent);setStatus('诊断结果已复制，发给 mui 就行。','ok');}
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText('照明灯测试诊断\n'+logEl.textContent);setStatus('诊断结果已复制。','ok');}
   catch(e){setStatus('复制失败，长按日志手动复制。','err');}
 };
 window.addEventListener('pagehide',()=>{stream?.getTracks().forEach(t=>t.stop());});
+
+/* ---------- 屏幕小动物 ---------- */
+const canvas=$('stage'),ctx=canvas.getContext('2d');
+let animal='fish',target=null,critters=[];
+function resize(){canvas.width=canvas.clientWidth*devicePixelRatio;canvas.height=canvas.clientHeight*devicePixelRatio;}
+addEventListener('resize',resize);resize();
+function spawn(){
+  critters=Array.from({length:animal==='rabbit'?3:6},(_,i)=>({
+    x:Math.random(),y:.15+Math.random()*.7,vx:(Math.random()<.5?-1:1)*(.0006+Math.random()*.001),
+    vy:(Math.random()-.5)*.0006,s:.7+Math.random()*.7,hue:[200,220,265,190][i%4],phase:Math.random()*6.28
+  }));
+}
+spawn();
+document.querySelectorAll('#animals button[data-animal]').forEach(b=>b.onclick=()=>{
+  animal=b.dataset.animal;
+  document.querySelectorAll('#animals button[data-animal]').forEach(x=>x.classList.toggle('active',x===b));
+  canvas.style.background=animal==='fish'?'#0b2239':animal==='mouse'?'#20242c':'#17351f';
+  spawn();
+});
+$('fs').onclick=()=>{canvas.requestFullscreen?.().catch(()=>{});};
+canvas.addEventListener('pointerdown',e=>{
+  const r=canvas.getBoundingClientRect();
+  target={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+});
+function drawFish(c,W,H,t){
+  const x=c.x*W,y=c.y*H+Math.sin(t/300+c.phase)*8,s=26*c.s*devicePixelRatio,dir=c.vx>=0?1:-1;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.fillStyle=`hsl(${c.hue} 85% 65%)`;
+  ctx.beginPath();ctx.ellipse(0,0,s,s*.48,0,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-s*.9,0);ctx.lineTo(-s*1.55,-s*.55);ctx.lineTo(-s*1.55,s*.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*.55,-s*.12,s*.16,0,6.29);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*.6,-s*.12,s*.08,0,6.29);ctx.fill();ctx.restore();
+}
+function drawMouse(c,W,H,t){
+  const x=c.x*W,y=c.y*H,s=22*c.s*devicePixelRatio,dir=c.vx>=0?1:-1;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+  ctx.strokeStyle='#c9a0a8';ctx.lineWidth=3*devicePixelRatio;
+  ctx.beginPath();ctx.moveTo(-s,0);ctx.quadraticCurveTo(-s*1.9,-s*.5,-s*2.2,s*.2);ctx.stroke();
+  ctx.fillStyle='#9aa3b2';ctx.beginPath();ctx.ellipse(0,0,s,s*.62,0,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.arc(s*.75,-s*.35,s*.42,0,6.29);ctx.fill();
+  ctx.fillStyle='#e8b7c2';ctx.beginPath();ctx.arc(s*.55,-s*.75,s*.3,0,6.29);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*1.05,-s*.4,s*.09,0,6.29);ctx.fill();ctx.restore();
+}
+function drawRabbit(c,W,H,t){
+  const hop=Math.abs(Math.sin(t/260+c.phase))*26*devicePixelRatio;
+  const x=c.x*W,y=c.y*H-hop,s=24*c.s*devicePixelRatio,dir=c.vx>=0?1:-1;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.fillStyle='#f2f2f5';
+  ctx.beginPath();ctx.ellipse(0,0,s,s*.72,0,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.arc(s*.8,-s*.55,s*.5,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.ellipse(s*.65,-s*1.55,s*.18,s*.62,-.25,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.ellipse(s*1.0,-s*1.5,s*.18,s*.62,.2,0,6.29);ctx.fill();
+  ctx.fillStyle='#f4b8c9';ctx.beginPath();ctx.ellipse(s*.65,-s*1.55,s*.08,s*.42,-.25,0,6.29);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*1.0,-s*.65,s*.09,0,6.29);ctx.fill();ctx.restore();
+}
+function frame(t){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(animal==='mouse'){
+    ctx.fillStyle='#11141a';
+    [[.18,.82],[.5,.88],[.82,.82]].forEach(([hx,hy])=>{ctx.beginPath();ctx.ellipse(hx*W,hy*H,54*devicePixelRatio,30*devicePixelRatio,0,Math.PI,0);ctx.fill();});
+  }
+  for(const c of critters){
+    if(target){c.vx+=(target.x-c.x)*.00004;c.vy+=(target.y-c.y)*.00004;}
+    c.vx=Math.max(-.0022,Math.min(.0022,c.vx));c.vy=Math.max(-.0012,Math.min(.0012,c.vy));
+    c.x+=c.vx;c.y+=c.vy;
+    if(c.x<.06||c.x>.94)c.vx*=-1;
+    if(c.y<.1||c.y>.9)c.vy*=-1;
+    c.x=Math.max(.04,Math.min(.96,c.x));c.y=Math.max(.08,Math.min(.92,c.y));
+    if(animal==='fish')drawFish(c,W,H,t);else if(animal==='mouse')drawMouse(c,W,H,t);else drawRabbit(c,W,H,t);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- 遮光卡 ---------- */
+const SHAPES={
+  fish:'M60 150 Q150 70 250 150 Q150 230 60 150 Z M250 150 L320 95 L320 205 Z',
+  mouse:'M70 185 Q70 120 160 115 Q240 110 285 150 Q320 180 285 200 Q200 235 120 220 Q70 210 70 185 Z M120 118 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0',
+  rabbit:'M110 235 Q95 160 165 145 Q235 160 225 235 Z M140 150 Q125 55 155 40 Q185 55 172 148 Z M190 148 Q195 50 225 42 Q250 62 218 150 Z'
+};
+let mask='fish';
+function maskSVG(){
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="300" viewBox="0 0 380 300"><rect width="380" height="300" fill="#111"/><path d="${SHAPES[mask]}" fill="#fff"/></svg>`;
+}
+function showMask(){$('maskbox').innerHTML=maskSVG();}
+showMask();
+document.querySelectorAll('#masks button').forEach(b=>b.onclick=()=>{
+  mask=b.dataset.mask;
+  document.querySelectorAll('#masks button').forEach(x=>x.classList.toggle('active',x===b));
+  showMask();
+});
+$('download').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([maskSVG()],{type:'image/svg+xml'}));
+  a.download=`shadow-mask-${mask}.svg`;a.click();URL.revokeObjectURL(a.href);
+};
 </script>
 </body>
 </html>
